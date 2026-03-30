@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bradicoin - Technology and Innovation</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;600;700&display=swap');
+
+        body {
+            margin: 0;
+            overflow: auto;
+            background: linear-gradient(135deg, #0a192f, #1f3a5c);
+            color: #fff;
+            font-family: 'Orbitron', sans-serif;
+        }
+        canvas {
+            display: block;
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: -1;
+        }
+
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(10, 25, 47, 0.8);
+            padding: 10px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 1000;
+        }
+
+        .logo {
+    max-height: 59px; /* maximum height */
+    max-width: 120px; /* optional, to limit the width */
+    width: auto;
+    height: auto;
+    margin-left: 0;
+    display: block;
+}
+
+
+        .menu {
+            display: flex;
+            gap: 20px;
+        }
+
+        .menu a {
+            color: #00ffff;
+            text-decoration: none;
+            font-size: 18px;
+            font-weight: bold;
+            text-transform: uppercase;
+            transition: color 0.3s, text-shadow 0.3s;
+        }
+
+        .menu a:hover {
+            color: #ff00ff;
+            text-shadow: 0 0 10px #ff00ff;
+        }
+
+        .translate-container {
+            position: relative;
+            margin-left: 20px;
+        }
+
+        .translate-button {
+            background-color: #0a192f;
+            color: #00ffff;
+            border: 1px solid #00ffff;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-family: 'Orbitron', sans-serif;
+            cursor: pointer;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        .translate-button:hover {
+            background-color: #00ffff;
+            color: #0a192f;
+        }
+
+        #google_translate_element {
+            position: absolute;
+            top: 40px;
+            right: 0;
+            background: rgba(10, 25, 47, 0.9);
+            border: 1px solid #00ffff;
+            border-radius: 5px;
+            padding: 10px;
+            box-shadow: 0 0 10px rgba(0, 255, 255, 0.5);
+            display: none;
+        }
+
+        .goog-te-combo {
+            background-color: #0a192f;
+            color: #00ffff;
+            border: 1px solid #00ffff;
+            padding: 5px;
+            border-radius: 5px;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .content {
+            position: relative;
+            z-index: 1;
+            padding: 100px 20px 20px;
+            max-width: 800px;
+            margin: 0 auto;
+            background: rgba(10, 25, 47, 0.8);
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.5);
+        }
+
+        h1, h2, h3, p {
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            color: #00ffff;
+            text-shadow: 0 0 10px #00ffff;
+            margin-bottom: 20px;
+        }
+
+        h2 {
+            font-size: 2rem;
+            color: #ff00ff;
+            text-shadow: 0 0 10px #ff00ff;
+            margin-top: 30px;
+            margin-bottom: 10px;
+        }
+
+        p {
+            font-size: 1rem;
+            line-height: 1.6;
+            color: #fff;
+            margin-bottom: 20px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            background: rgba(10, 25, 47, 0.8);
+            margin-top: 50px;
+            border-top: 1px solid #00ffff;
+            box-shadow: 0 0 10px rgba(0, 255, 255, 0.5);
+        }
+
+        footer p {
+            margin: 0;
+            font-size: 0.9rem;
+            color: #00ffff;
+        }
+
+        .footer-links {
+            margin-top: 10px;
+        }
+
+        .footer-links a {
+            color: #00ffff;
+            text-decoration: none;
+            margin: 0 10px;
+            font-size: 0.9rem;
+            transition: color 0.3s, text-shadow 0.3s;
+        }
+
+        .footer-links a:hover {
+            color: #ff00ff;
+            text-shadow: 0 0 10px #ff00ff;
+        }
+
+        /* Estilo para o link de voltar ao topo */
+        .back-to-top {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            color: #00ffff;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .back-to-top:hover {
+            color: #ff00ff;
+            text-shadow: 0 0 10px #ff00ff;
+        }
+    </style>
+
+    <!-- Google Translate Script -->
+    <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+    <script>
+        function googleTranslateElementInit() {
+            new google.translate.TranslateElement(
+                {
+                    pageLanguage: 'en',
+                    includedLanguages: 'pt,de,en,fr,es,it,zh-CN,ar,ru,ja,ko,hi', // Added Arabic (ar), Russian (ru), Japanese (ja), Korean (ko), and Hindi (hi)
+                    layout: google.translate.TranslateElement.InlineLayout.SIMPLE,
+                },
+                'google_translate_element'
+            );
+        }
+
+        function toggleTranslate() {
+            const translateElement = document.getElementById('google_translate_element');
+            if (translateElement.style.display === 'none' || translateElement.style.display === '') {
+                translateElement.style.display = 'block';
+            } else {
+                translateElement.style.display = 'none';
+            }
+        }
+    </script>
+</head>
+<body>
+    <!-- Header -->
+    <div class="header">
+        <img src="https://bradicoin.com/wp-content/uploads/2025/02/Screenshot_20250212-014710.png" alt="Bradicoin Logo" class="logo">
+        <div class="menu">
+            <a href="#home">Bradicoin</a>
+            <a href="#faq">FAQ</a>
+            <a href="https://bradicoin.com/wp-content/uploads/2024/07/Note122202493158PM.pdf" download="Bradicoin_Whitepaper.pdf">Whitepaper</a>
+            <a href="#contact">Contact</a>
+        </div>
+        <div class="translate-container">
+            <button class="translate-button" onclick="toggleTranslate()">Translate</button>
+            <div id="google_translate_element"></div>
+        </div>
+    </div>
+
+    <!-- Canvas for rendering the effect -->
+    <canvas id="canvas"></canvas>
+
+    <!-- Content -->
+    <div class="content" id="home">
+        <h1>Bradicoin - Technology and Innovation</h1>
+
+        <!-- Sections with content -->
+        <section>
+            <h2>Bradicoin Blockchain</h2>
+            <p>The Bradicoin Blockchain is the decentralized infrastructure that supports the entire Bradicoin economy. Built on a robust and highly scalable protocol, this blockchain supports smart contracts, decentralized applications (dApps), and fast, secure transactions. In addition to being the foundation for Bradicoin as a cryptocurrency, the Bradicoin Blockchain provides a trusted environment for developers to create innovative solutions, such as NFT marketplaces, decentralized artificial intelligence networks, and autonomous financial systems. Its advanced architecture enables interoperability with other blockchain networks and facilitates the implementation of new technologies, ensuring a sustainable and long-term ecosystem.</p>
+        </section>
+
+        <section>
+            <h2>Bradicoin Cryptocurrency</h2>
+            <p>Bradicoin is a revolutionary cryptocurrency developed to serve as the foundation of a new decentralized financial ecosystem. Created with security, scalability, and technological innovation in mind, Bradicoin is not just a medium of exchange but a digital asset designed to facilitate fast, efficient, and secure transactions in a globally interconnected economy. Its advanced protocol enables low-fee transactions, promoting financial inclusion and eliminating barriers imposed by the traditional banking system. Additionally, Bradicoin can be used in DeFi platforms, NFTs, the metaverse, and other innovative applications, ensuring its utility across various sectors of the digital economy.</p>
+        </section>
+
+        <section>
+            <h2>Cloud Mining</h2>
+            <p>Bradicoin Cloud Mining democratizes access to cryptocurrency mining, allowing users to mine without the need for specialized hardware. Through blockchain technology, cloud mining is distributed and efficient, reducing energy costs and making the process more accessible. Bradicoin Cloud Mining offers fair and sustainable rewards, ensuring greater inclusion in the digital mining market.</p>
+        </section>
+
+        <section>
+            <h2>Artificial Intelligence</h2>
+            <p>Bradicoin is a pioneer in developing solutions based on artificial intelligence. Our focus is on creating autonomous and deep learning systems applied across various industries to deliver high-performance and transformative services in an interconnected world.</p>
+        </section>
+
+        <section>
+            <h2>DAO</h2>
+            <p>The Bradicoin DAO is a decentralized governance model where decisions are made by the community through smart contracts. Unlike traditional companies, where a centralized group of leaders defines strategies, DAOs allow token holders to have voting power over the future of the ecosystem. This format ensures transparency, prevents corruption, and makes management more efficient and participatory. At Bradicoin, DAOs are used for project governance, funding new ideas, and managing community funds.</p>
+        </section>
+
+        <section>
+            <h2>DeFi</h2>
+            <p>Bradicoin DeFi enables a new financial paradigm based on autonomy and transparency. Through the blockchain, users can access decentralized banking services such as loans, staking, liquidity pools, and yield farming without the need for intermediaries. This approach eliminates bureaucratic barriers, reduces operational costs, and ensures users have full control over their assets. The Bradicoin DeFi ecosystem also supports stablecoins, derivatives, instant payments, and advanced financial solutions that redefine the concept of economic freedom and financial inclusion.</p>
+        </section>
+
+        <section>
+            <h2>DePIN</h2>
+            <p>DePIN (Decentralized Physical Infrastructure Networks) is one of Bradicoin's strategic sectors, enabling the decentralization of essential physical infrastructures. This includes telecommunications networks, data centers, IoT sensors, energy distribution networks, and other services traditionally centralized by large corporations. The Bradicoin Blockchain allows the creation of an ecosystem where anyone can contribute to these infrastructures and be rewarded with tokens. This not only democratizes access to technological resources but also ensures greater efficiency, security, and transparency in the use of these services.</p>
+        </section>
+
+        <section>
+            <h2>DeSci</h2>
+            <p>DeSci (Decentralized Science) represents a revolution in how scientific research is conducted, funded, and shared. Bradicoin is committed to driving decentralized science, allowing researchers to publish discoveries without the barriers imposed by traditional institutions. Through the blockchain, it is possible to ensure the integrity of scientific data, encourage global collaborations, and fund research through tokens and scientific DAOs. Additionally, DeSci enables the immutable storage of discoveries and the creation of compensation models based on intellectual contribution, ushering in a new era for scientific innovation.</p>
+        </section>
+
+        <section>
+            <h2>Gamecoin</h2>
+            <p>Bradicoin Gamecoin is a digital asset focused on the blockchain gaming and play-to-earn (P2E) sector. Integrated into the Bradicoin ecosystem, this cryptocurrency allows players to earn financial rewards by participating in decentralized games, as well as purchase skins, rare items, and other exclusive experiences within the metaverse. Bradicoin Gamecoin is designed to boost the digital gaming economy, providing new income opportunities for gamers and developers.</p>
+        </section>
+
+        <section>
+            <h2>Hologram</h2>
+            <p>Bradicoin's hologram technology combines blockchain, augmented reality, and artificial intelligence to create interactive three-dimensional digital representations. This innovation enables new formats of communication, virtual events, and even the presence of holographic avatars in the metaverse. Companies, artists, and educators can use decentralized holograms to transmit knowledge, immersive experiences, and authentic digital interactions.</p>
+        </section>
+
+        <section>
+            <h2>Metaverse</h2>
+            <p>Bradicoin is building an innovative metaverse where users can interact, create, and trade within a decentralized digital environment. With support for virtual reality, NFTs, and artificial intelligence, the Bradicoin metaverse offers an immersive space for socialization, events, business, and unique experiences. Within this digital universe, users can purchase virtual land, customize avatars, build interactive spaces, and even work in blockchain-based economies. Interoperability with other Bradicoin sectors, such as DeFi and NFTs, expands the possibilities for use and monetization within the metaverse.</p>
+        </section>
+
+        <section>
+            <h2>NFT</h2>
+            <p>Bradicoin's NFT platform enables the creation, purchase, and sale of unique digital assets, ensuring authenticity and verified ownership on the blockchain. With an innovative approach, Bradicoin allows artists, companies, and investors to tokenize physical and digital assets, including artwork, music, collectibles, virtual real estate, and exclusive experiences. Decentralization ensures that each NFT is immutable and non-fungible, providing a secure and transparent market for creators and collectors.</p>
+        </section>
+
+        <section>
+            <h2>Robotics</h2>
+            <p>Bradicoin is at the forefront of decentralized robotics, investing in solutions that combine artificial intelligence, blockchain, and advanced automation. The integration of robots with smart contracts enables the creation of autonomous machines that can operate safely and efficiently in sectors such as logistics, manufacturing, healthcare, and services.</p>
+        </section>
+
+        <section>
+            <h2>Web3</h2>
+            <p>Bradicoin Web3 represents the new era of the decentralized internet, where users have control over their own data, digital identity, and assets. Through the Bradicoin Blockchain, it is possible to create decentralized applications (dApps) that operate without intermediaries, ensuring greater privacy, security, and autonomy.</p>
+        </section>
+    </div>
+
+    <!-- FAQ Section -->
+    <div class="content" id="faq">
+        <h1>FAQ - Bradicoin</h1>
+
+        <!-- FAQ content here -->
+        <h2>1. What is Bradicoin?</h2>
+        <p>Bradicoin is an innovative company at the forefront of the digital revolution, integrating blockchain, artificial intelligence, NFTs, DeFi, DAOs, the metaverse, and robotics to create a decentralized and sustainable ecosystem.</p>
+
+        <h2>2. What makes Bradicoin different from other cryptocurrencies?</h2>
+        <p>Bradicoin stands out for its focus on technological innovation, investment in sectors such as robotics, cloud mining, DeSci, and holography, as well as its mission to promote digital inclusion and financial decentralization.</p>
+
+        <h2>3. How is Bradicoin involved with blockchain?</h2>
+        <p>Bradicoin uses blockchain to ensure security, transparency, and decentralization in its transactions, smart contracts, and financial solutions, driving global adoption of the technology.</p>
+
+        <h2>4. What is the Bradicoin token?</h2>
+        <p>The Bradicoin token is the native cryptocurrency of the Bradicoin ecosystem, used for transactions, staking, governance, and investments within the platform.</p>
+
+        <h2>5. How can I acquire the Bradicoin token?</h2>
+        <p>The Bradicoin token can be acquired through partner exchanges, staking, mining, and participation in community initiatives.</p>
+
+        <h2>6. Does Bradicoin have its own blockchain?</h2>
+        <p>Yes, Bradicoin is developing its own blockchain, focused on scalability, security, and energy efficiency to support its decentralized solutions.</p>
+
+        <h2>7. What is DeSci, and how is Bradicoin involved in this sector?</h2>
+        <p>DeSci (Decentralized Science) is the application of blockchain in science to democratize research and discoveries. Bradicoin invests in projects that use blockchain to share scientific knowledge openly and transparently.</p>
+
+        <h2>8. How is Bradicoin investing in the metaverse?</h2>
+        <p>Bradicoin is developing immersive virtual environments where users can interact, create content, trade digital assets, and integrate technologies like AI and blockchain.</p>
+
+        <h2>9. What is cloud mining, and what is Bradicoin's role in this sector?</h2>
+        <p>Cloud mining allows users to mine cryptocurrencies remotely. Bradicoin invests in decentralized mining infrastructure, offering opportunities for sustainable earnings.</p>
+
+        <h2>10. What is the importance of Web3 for Bradicoin?</h2>
+        <p>Web3 is the next generation of the internet, based on blockchain and decentralization. Bradicoin is at the forefront of this revolution, developing solutions that promote digital autonomy and a decentralized economy.</p>
+
+        <h2>11. How is artificial intelligence applied at Bradicoin?</h2>
+        <p>Bradicoin uses AI to optimize trading, cybersecurity, market analysis, process automation, and technological innovation.</p>
+
+        <h2>12. What is DeFi, and how is Bradicoin involved in this sector?</h2>
+        <p>DeFi (Decentralized Finance) refers to financial services without intermediaries. Bradicoin offers DeFi solutions such as staking, loans, and yield farming for its users.</p>
+
+        <h2>13. What are DAOs, and how is Bradicoin involved?</h2>
+        <p>DAOs (Decentralized Autonomous Organizations) are communities governed by smart contracts. Bradicoin implements DAOs for democratic and transparent management of its projects.</p>
+
+        <h2>14. Does Bradicoin have its own wallet?</h2>
+        <p>Yes, Bradicoin offers a secure wallet for storing, transacting, and staking its tokens and NFTs.</p>
+
+        <h2>15. How does Bradicoin's NFT marketplace work?</h2>
+        <p>The platform allows the purchase, sale, and creation of NFTs, providing support for artists and collectors in the digital ecosystem.</p>
+
+        <h2>16. What is Bradicoin's relationship with holograms?</h2>
+        <p>Bradicoin invests in holographic technology to create advanced digital interactions and immersive experiences in the metaverse.</p>
+
+        <h2>17. What is Gamecoin, and what is its role in Bradicoin?</h2>
+        <p>Gamecoin is the concept of a cryptocurrency focused on gaming. Bradicoin is developing an ecosystem where tokens can be used in games and virtual experiences.</p>
+
+        <h2>18. Does Bradicoin have partnerships with other companies?</h2>
+        <p>Yes, Bradicoin collaborates with innovative companies and projects to expand its decentralized ecosystem.</p>
+
+        <h2>19. How can I invest in Bradicoin?</h2>
+        <p>Investors can acquire tokens, participate in staking, support DeFi projects, and contribute to DAOs within the ecosystem.</p>
+
+        <h2>20. Is Bradicoin secure?</h2>
+        <p>Yes, Bradicoin adopts advanced security measures, such as regular audits and trusted blockchain protocols.</p>
+
+        <h2>21. What are the advantages of Bradicoin's own blockchain?</h2>
+        <p>High scalability, fast transactions, advanced security, and integration with sectors like AI, NFTs, and the metaverse.</p>
+
+        <h2>22. Does the Bradicoin token have a fixed supply?</h2>
+        <p>Yes, the supply is controlled to ensure sustainability and appreciation over time.</p>
+
+        <h2>23. How does staking work at Bradicoin?</h2>
+        <p>Users can lock tokens to receive periodic rewards, helping to secure and decentralize the network.</p>
+
+        <h2>24. Does Bradicoin have decentralized governance?</h2>
+        <p>Yes, strategic decisions can be voted on by the community through the DAO.</p>
+
+        <h2>25. How does Bradicoin promote financial inclusion?</h2>
+        <p>By offering accessible payment solutions, microfinance, and decentralized financial services.</p>
+
+        <h2>26. Does Bradicoin have plans for a digital bank?</h2>
+        <p>Yes, the project includes decentralized banking solutions to facilitate the use of cryptocurrencies in everyday life.</p>
+
+        <h2>27. Will Bradicoin's metaverse be interoperable with other networks?</h2>
+        <p>Yes, the goal is to create a connected environment compatible with various platforms.</p>
+
+        <h2>28. How does Bradicoin token mining work?</h2>
+        <p>Mining follows a hybrid model that combines PoS (Proof of Stake) and PoW (Proof of Work) in a sustainable manner.</p>
+
+        <h2>29. How does Bradicoin position itself in the digital economy?</h2>
+        <p>As an innovative leader, offering decentralized solutions and driving global blockchain adoption.</p>
+
+        <h2>30. What are the main applications of AI at Bradicoin?</h2>
+        <p>Automation, data analysis, service personalization, and cybersecurity.</p>
+
+        <h2>31. Does Bradicoin have its own stablecoin?</h2>
+        <p>Not yet, but there are plans to launch a stablecoin pegged to real assets.</p>
+
+        <h2>32. How do Bradicoin's NFTs stand out in the market?</h2>
+        <p>Through integration with the metaverse, artificial intelligence, and holograms.</p>
+
+        <h2>33. What is Bradicoin HoloFusion?</h2>
+        <p>A project that combines blockchain, virtual reality, and holograms for immersive experiences.</p>
+
+        <h2>34. How does Bradicoin protect its users from fraud?</h2>
+        <p>With audits, secure smart contracts, and advanced authentication.</p>
+
+        <h2>35. Does Bradicoin have a DePIN ecosystem?</h2>
+        <p>Yes, Bradicoin invests in decentralized physical infrastructure to drive blockchain adoption.</p>
+
+        <h2>36. What is DePIN, and how is Bradicoin investing in this sector?</h2>
+        <p>DePIN (Decentralized Physical Infrastructure Networks) represents decentralized physical networks managed via blockchain. Bradicoin invests in DePIN infrastructure for decentralized mining, data networks, and sustainable energy.</p>
+
+        <h2>37. What is Bradicoin's vision for the future of blockchain?</h2>
+        <p>Bradicoin envisions a fully decentralized, accessible, and integrated blockchain ecosystem, incorporating emerging technologies like AI and quantum computing.</p>
+
+        <h2>38. How is Bradicoin integrating Web3 into its services?</h2>
+        <p>Bradicoin develops Web3 solutions that enable decentralized transactions, sovereign digital identity, and decentralized marketplaces for digital assets.</p>
+
+        <h2>39. How is Bradicoin promoting the adoption of its token in commerce?</h2>
+        <p>The company is working with stores and businesses to accept Bradicoin as a payment method, as well as developing a blockchain-based payment infrastructure.</p>
+
+        <h2>40. Does the Bradicoin token have a deflationary mechanism?</h2>
+        <p>Yes, the project includes mechanisms such as token burning and rewards for holders, ensuring appreciation and supply control.</p>
+
+        <h2>41. Does Bradicoin have a DAO for community governance?</h2>
+        <p>Yes, Bradicoin's DAO allows token holders to actively participate in decision-making regarding updates, investments, and new directions for the project.</p>
+
+        <h2>42. How can users earn rewards on Bradicoin?</h2>
+        <p>Users can earn rewards through staking, mining, participating in the DAO, contributing to the community, and creating content for the ecosystem.</p>
+
+        <h2>43. What is the relationship between AI and blockchain at Bradicoin?</h2>
+        <p>Bradicoin uses AI to optimize smart contracts, predict market trends, and improve blockchain network security.</p>
+
+        <h2>44. Will Bradicoin have a funding program for startups?</h2>
+        <p>Yes, Bradicoin plans to support startups using blockchain and Web3, promoting innovation and growth in the decentralized ecosystem.</p>
+
+        <h2>45. Can Bradicoin be used in play-to-earn games?</h2>
+        <p>Yes, Bradicoin is developing solutions for integration with blockchain games, allowing players to earn token rewards.</p>
+
+        <h2>46. Where can I follow Bradicoin's updates?</h2>
+        <p>Updates about Bradicoin can be followed on the official website, social media, and community forums.</p>
+
+        <!-- Link to go back to the top -->
+        <a href="#home" class="back-to-top">Back to Top</a>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <p>© 2026 Bradicoin. All rights reserved.</p>
+        <div class="footer-links">
+            <a href="#">About</a>
+            <a href="#">Contact</a>
+            <a href="#">Terms of Use</a>
+            <a href="#">Privacy</a>
+        </div>
+    </footer>
+
+    <script>
+        // JavaScript for the particle effect
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        // Particle settings
+        const particles = [];
+        const particleCount = 100;
+        const mouse = { x: null, y: null, radius: 100 };
+
+        // Class to create particles
+        class Particle {
+            constructor(x, y, size, color, velocity) {
+                this.x = x;
+                this.y = y;
+                this.size = size;
+                this.color = color;
+                this.velocity = velocity;
+            }
+
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                ctx.fillStyle = this.color;
+                ctx.fill();
+            }
+
+            update() {
+                // Particle movement
+                this.x += this.velocity.x;
+                this.y += this.velocity.y;
+
+                // Reduce size and opacity over time
+                if (this.size > 0.2) this.size -= 0.05;
+                if (this.color.includes('rgba')) {
+                    const opacity = parseFloat(this.color.split(',')[3].split(')')[0]);
+                    if (opacity > 0) {
+                        this.color = this.color.replace(/[\d\.]+\)$/, `${(opacity - 0.01).toFixed(2)})`);
+                    }
+                }
+
+                // Interaction with the mouse
+                const dx = this.x - mouse.x;
+                const dy = this.y - mouse.y;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+
+                if (distance < mouse.radius) {
+                    this.velocity.x += (dx / distance) * 0.1;
+                    this.velocity.y += (dy / distance) * 0.1;
+                }
+            }
+        }
+
+        // Create initial particles
+        function init() {
+            particles.length = 0;
+            for (let i = 0; i < particleCount; i++) {
+                const size = Math.random() * 5 + 1;
+                const x = Math.random() * canvas.width;
+                const y = Math.random() * canvas.height;
+                const color = `rgba(0, 255, 255, ${Math.random().toFixed(2)})`; // Cyan
+                const velocity = {
+                    x: (Math.random() - 0.5) * 2,
+                    y: (Math.random() - 0.5) * 2
+                };
+                particles.push(new Particle(x, y, size, color, velocity));
+            }
+        }
+
+        // Animate particles
+        function animate() {
+            requestAnimationFrame(animate);
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            particles.forEach((particle, index) => {
+                particle.update();
+                particle.draw();
+
+                // Remove particles that have disappeared
+                if (particle.size <= 0.2 || particle.color.includes('rgba(0, 255, 255, 0.00)')) {
+                    particles.splice(index, 1);
+                }
+            });
+
+            // Add new particles to maintain the count
+            if (particles.length < particleCount) {
+                const size = Math.random() * 5 + 1;
+                const x = Math.random() * canvas.width;
+                const y = Math.random() * canvas.height;
+                const color = `rgba(0, 255, 255, ${Math.random().toFixed(2)})`; // Cyan
+                const velocity = {
+                    x: (Math.random() - 0.5) * 2,
+                    y: (Math.random() - 0.5) * 2
+                };
+                particles.push(new Particle(x, y, size, color, velocity));
+            }
+
+            // Draw connections between nearby particles
+            for (let i = 0; i < particles.length; i++) {
+                for (let j = i + 1; j < particles.length; j++) {
+                    const dx = particles[i].x - particles[j].x;
+                    const dy = particles[i].y - particles[j].y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+
+                    if (distance < 100) {
+                        ctx.beginPath();
+                        ctx.strokeStyle = `rgba(0, 255, 255, ${1 - distance / 100})`;
+                        ctx.lineWidth = 1;
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+        }
+
+        // Mouse interaction
+        window.addEventListener('mousemove', (e) => {
+            mouse.x = e.x;
+            mouse.y = e.y;
+        });
+
+        window.addEventListener('click', () => {
+            // Create a particle explosion at the click location
+            for (let i = 0; i < 50; i++) {
+                const size = Math.random() * 5 + 1;
+                const color = `rgba(255, 0, 255, ${Math.random().toFixed(2)})`; // Magenta
+                const velocity = {
+                    x: (Math.random() - 0.5) * 4,
+                    y: (Math.random() - 0.5) * 4
+                };
+                particles.push(new Particle(mouse.x, mouse.y, size, color, velocity));
+            }
+        });
+
+        // Initialize and animate particles
+        init();
+        animate();
+
+        // Adjust canvas size when the window is resized
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            init();
+        });
+    </script>
+</body>
+</html>
